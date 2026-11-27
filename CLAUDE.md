@@ -11,12 +11,16 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 The `Reference/` directory contains requirements and design documents:
 
 - `Reference/要求整理.md` — RFI document with customer requirements and the target automation flow (Mermaid sequence diagram included)
+- `Reference/アジャイル設計書/00_ロードマップ.md` — Entry point: how to use all docs and run each sprint
 - `Reference/アジャイル設計書/01_プロダクトバックログ.md` — User stories and sprint plan
 - `Reference/アジャイル設計書/02_アーキテクチャ設計書.md` — Tech stack, component diagram, project structure, jpackage build steps
 - `Reference/アジャイル設計書/03_画面設計書.md` — Screen layouts and component definitions for all 3 screens
 - `Reference/アジャイル設計書/04_クラス設計書.md` — Class responsibilities, field definitions, Gradle config
 - `Reference/アジャイル設計書/05_処理フロー設計書.md` — Full sequence diagram, error handling policy, date input workaround
 - `Reference/アジャイル設計書/06_テスト計画書.md` — JUnit test cases and Gradle test commands
+- `Reference/アジャイル設計書/07_スプリント手順書.md` — Sprint-by-sprint task breakdown with files to create and completion criteria
+- `Reference/アジャイル設計書/08_環境構築手順書.md` — JDK21 setup, complete build.gradle with pinned versions, application.properties
+- `Reference/アジャイル設計書/09_スプリントレビューテンプレート.md` — KPT retrospective template to copy per sprint
 
 ## Target Automation Flow
 

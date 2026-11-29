@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${title}">FooFooAutomation</title>
+</head>
+<body>
+    <h1>FooFoo 自動入力ツール</h1>
+    <form action="">
+        <p>
+            ユーザー名：
+            <input type="text" name="username" id="username">
+        </p>
+        <p>
+            パスワード：
+            <input type="password" name="password" id="password">
+        </p>
+        <p>
+            開始日付：
+            <input type="date" name="dateFrom" id="dateFrom">
+        </p>
+        <p>
+            終了日付：
+            <input type="date" name="dateTo" id="dateTo">
+        </p>
+        <p>
+            <input type="submit" name="btnExecute" id="btnExecute" value="実行">
+            <button type="button" id="btnClear">クリア</button>
+            <button type="button" id="btnExit">終了</button>
+        </p>
+    </form>
+</body>
+</html>

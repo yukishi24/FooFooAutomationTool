@@ -11,16 +11,16 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 The `Reference/` directory contains requirements and design documents:
 
 - `Reference/要求整理.md` — RFI document with customer requirements and the target automation flow (Mermaid sequence diagram included)
-- `Reference/アジャイル設計書/00_ロードマップ.md` — Entry point: how to use all docs and run each sprint
-- `Reference/アジャイル設計書/01_プロダクトバックログ.md` — User stories and sprint plan
+- `Reference/アジャイル設計書/00_ロードマップ.md` — Entry point: Scrum events/timeboxes (1-week fixed sprints) and how the docs map to Scrum artifacts
+- `Reference/アジャイル設計書/01_プロダクトバックログ.md` — Product Goal, ordered PBIs, roles, Definition of Done (tests are part of DoD, not a separate sprint)
 - `Reference/アジャイル設計書/02_アーキテクチャ設計書.md` — Tech stack, component diagram, project structure, jpackage build steps
 - `Reference/アジャイル設計書/03_画面設計書.md` — Screen layouts and component definitions for all 3 screens
 - `Reference/アジャイル設計書/04_クラス設計書.md` — Class responsibilities, field definitions, Gradle config
 - `Reference/アジャイル設計書/05_処理フロー設計書.md` — Full sequence diagram, error handling policy, date input workaround
 - `Reference/アジャイル設計書/06_テスト計画書.md` — JUnit test cases and Gradle test commands
-- `Reference/アジャイル設計書/07_スプリント手順書.md` — Sprint-by-sprint task breakdown with files to create and completion criteria
+- `Reference/アジャイル設計書/07_スプリント手順書.md` — Per-sprint Sprint Goal, selected PBIs, detailed tasks (steps, verification, risks) and Issue tickets
 - `Reference/アジャイル設計書/08_環境構築手順書.md` — JDK21 setup, complete build.gradle with pinned versions, application.properties
-- `Reference/アジャイル設計書/09_スプリントレビューテンプレート.md` — KPT retrospective template to copy per sprint
+- `Reference/アジャイル設計書/09_スプリントレビューテンプレート.md` — Sprint Review (inspect/adapt) + Retrospective (KPT) template to copy per sprint
 
 ## Target Automation Flow
 
@@ -43,16 +43,17 @@ The date field is a native `type="date"` input with a calendar popup. `sendKeys`
 
 ## Current State
 
-リポジトリは現在**設計ドキュメントのみ**（`build.gradle` やソースコードは未作成）。実装は `Reference/アジャイル設計書/07_スプリント手順書.md` のスプリント順に進める。初期の `build.gradle` / `settings.gradle` / `application.properties` は `08_環境構築手順書.md` にコピペ用の確定版がある（Spring Boot 3.3.6、selenium-java 4.27.0、webdrivermanager 5.9.2）。
+Gradle プロジェクトは **`Module/`** 配下（Spring Boot **4.2.0 固定・バージョン変更禁止**、Gradle 9.9.2、パッケージ `com.FooFooAutomationTool.Module`）。画面テンプレート（`home.html` / `settings.html` / `executed.html` と `static/css/common.css`）は作成済みで、Controller・Form・Service など Java 側は未実装。実装は `Reference/アジャイル設計書/07_スプリント手順書.md` のスプリント順に進める。
 
 ## Tech Stack & Commands
 
-Java 21 / Spring Boot 3.x（Web + Thymeleaf + Validation）/ Selenium WebDriver 4.x + WebDriverManager / Gradle 8.x（`gradlew` 使用）/ JUnit 5 + Mockito / jpackage。以下は設計書に基づくコマンド（コード作成後に有効）：
+Java 21 / Spring Boot 4.2.0（Web + Thymeleaf + Validation）/ Selenium 4.27.0 + WebDriverManager 5.9.2 / Gradle 9.9.2（`gradlew` 使用）/ JUnit 5 + Mockito / jpackage。コマンドは `Module/` で実行する（Java 側が揃うまで一部は動かない）：
 
 ```bash
+cd Module
 ./gradlew bootRun                 # 起動 → http://localhost:8080
 ./gradlew test                    # 全テスト
-./gradlew test --tests "com.example.foofoo.service.AutomationServiceTest.execute_singleDate_success"  # 単一テスト
+./gradlew test --tests "com.FooFooAutomationTool.Module.service.AutomationServiceTest.execute_singleDate_success"  # 単一テスト
 ./gradlew bootJar                 # 実行可能JAR → jpackage で exe 化（手順は 02_アーキテクチャ設計書.md）
 ```
 
@@ -73,10 +74,13 @@ Java 21 / Spring Boot 3.x（Web + Thymeleaf + Validation）/ Selenium WebDriver 
 - 顧客端末の Chrome 必須（デフォルトブラウザが Chrome である前提）。
 - **配布は Windows / Mac の両方**。コードは共通だが、jpackage は実行した OS 向けのバイナリしか作れないため、各 OS 上でビルドする（Windows: exe/msi、Mac: dmg/pkg）。GitHub Actions による CI ビルドは不要と判断済み。
 
-## Workflow
+## Workflow (Scrum Guide 2020)
 
-- IDE は VSCode（拡張: Extension Pack for Java / Spring Boot Extension Pack / Gradle for Java）。
-- 各スプリントのタスクは GitHub Issue に起票する。チケットのタイトル・ラベル（`sprint-N` × `setup`/`feature`/`selenium`/`test`/`release`）は `07_スプリント手順書.md` に定義済み。スプリント終了時は `09_スプリントレビューテンプレート.md` をコピーして記録する。
+- スプリントは **1週間固定**。計画（初日・2h）/ デイリー（15分）/ レビュー（最終日・1h、顧客フィードバック）/ レトロ（45分）。PO・SM・開発者は本人が兼任、顧客（店長）はステークホルダー。
+- バックログは `01_プロダクトバックログ.md`、各スプリントの計画案は `07_スプリント手順書.md`。**スプリントへの割当は予測**で、レビューの結果で変わる。
+- **完成の定義（DoD）**は `01_プロダクトバックログ.md` に定義。**JUnit テストは各スプリントで書く**（最終スプリントにまとめない）。未完了項目は自動で持ち越さずバックログに戻す。
+- 設定画面（`/settings`）は利用者に触らせない方針のため、**どの画面からもリンクを張らない**（URL 直接入力のみ）。
+- IDE は VSCode。各スプリントのタスクは GitHub Issue に起票（タイトル・ラベル `sprint-N` × `setup`/`feature`/`selenium`/`test`/`release` は `07_スプリント手順書.md` に定義）。レビュー/レトロは `09_…テンプレート.md` をコピーして `Sprint{N}_レビュー.md` に記録。
 
 ## Language
 

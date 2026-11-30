@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FooFoo 自動入力ツール</title>
+    <link rel="stylesheet" href="../static/css/common.css" th:href="@{/css/common.css}">
+</head>
+<body>
+    <main class="container" id="mainArea">
+        <h1>FooFoo 自動入力ツール</h1>
+
+        <!-- 通知メッセージ（設定保存完了・設定未入力警告など） -->
+        <div id="messageArea" class="alert info hidden" th:class="'alert info'" th:if="${message}" th:text="${message}"></div>
+
+        <form id="operationForm" th:action="@{/execute}" th:object="${operationForm}" method="post">
+            <!-- dateFrom > dateTo などのクラスレベルエラー -->
+            <div id="errGlobal" class="alert error-box hidden" th:class="'alert error-box'" th:if="${#fields.hasGlobalErrors()}">
+                <div th:each="e : ${#fields.globalErrors()}" th:text="${e}"></div>
+            </div>
+
+            <div class="field">
+                <label for="username">ユーザー名</label>
+                <input type="text" id="username" th:field="*{username}" autocomplete="off">
+                <span id="errUsername" class="error" th:if="${#fields.hasErrors('username')}" th:errors="*{username}"></span>
+            </div>
+
+            <div class="field">
+                <label for="password">パスワード</label>
+                <input type="password" id="password" th:field="*{password}" autocomplete="off">
+                <span id="errPassword" class="error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></span>
+            </div>
+
+            <div class="field">
+                <label for="dateFrom">開始日付</label>
+                <input type="date" id="dateFrom" th:field="*{dateFrom}">
+                <span id="errDateFrom" class="error" th:if="${#fields.hasErrors('dateFrom')}" th:errors="*{dateFrom}"></span>
+            </div>
+
+            <div class="field">
+                <label for="dateTo">終了日付</label>
+                <input type="date" id="dateTo" th:field="*{dateTo}">
+                <span id="errDateTo" class="error" th:if="${#fields.hasErrors('dateTo')}" th:errors="*{dateTo}"></span>
+            </div>
+
+            <!-- 実行中表示（通常は非表示） -->
+            <div id="runningMessage" class="alert info hidden">
+                実行中です。完了するまでブラウザを閉じないでください。
+            </div>
+
+            <div class="actions">
+                <button type="submit" id="btnExecute" class="btn primary">実行</button>
+                <button type="button" id="btnClear" class="btn">クリア</button>
+                <button type="button" id="btnExit" class="btn">終了</button>
+            </div>
+        </form>
+    </main>
+
+    <script>
+        (function () {
+            var form = document.getElementById('operationForm');
+            var buttons = form.querySelectorAll('button');
+            var running = document.getElementById('runningMessage');
+
+            function setRunning(on) {
+                buttons.forEach(function (b) { b.disabled = on; });
+                running.classList.toggle('hidden', !on);
+            }
+
+            // 実行：二重送信を防ぎ、実行中表示にする
+            form.addEventListener('submit', function () {
+                setRunning(true);
+            });
+            // 戻る操作で復帰した場合に押せない状態が残らないようにする
+            window.addEventListener('pageshow', function () {
+                setRunning(false);
+            });
+
+            // クリア：form.reset() は再表示後の値に戻るだけなので、値を直接空にする
+            document.getElementById('btnClear').addEventListener('click', function () {
+                form.querySelectorAll('input').forEach(function (i) { i.value = ''; });
+                document.querySelectorAll('.error, #errGlobal, #messageArea').forEach(function (e) {
+                    e.remove();
+                });
+            });
+
+            // 終了：サーバーを停止し、画面を差し替える（window.close() は使わない）
+            document.getElementById('btnExit').addEventListener('click', function () {
+                if (!confirm('アプリを終了します。よろしいですか？')) {
+                    return;
+                }
+                fetch('/exit', { method: 'POST' }).finally(function () {
+                    document.getElementById('mainArea').innerHTML =
+                        '<h1>FooFoo 自動入力ツール</h1>' +
+                        '<p>終了しました。このタブを閉じてください。</p>';
+                });
+            });
+        })();
+    </script>
+</body>
+</html>

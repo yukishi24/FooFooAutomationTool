@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FooFoo 自動入力ツール：設定</title>
+    <link rel="stylesheet" href="../static/css/common.css" th:href="@{/css/common.css}">
+</head>
+<body>
+    <main class="container wide">
+        <h1>FooFoo 自動入力ツール：設定画面</h1>
+
+        <form id="settingsForm" th:action="@{/settings}" th:object="${settingsForm}" method="post">
+
+            <fieldset>
+                <legend>基本設定</legend>
+                <div class="field">
+                    <label for="systemUrl">システムURL</label>
+                    <input type="text" id="systemUrl" th:field="*{systemUrl}" placeholder="https://xxxxxxxx.com/login">
+                    <span id="errSystemUrl" class="error" th:if="${#fields.hasErrors('systemUrl')}" th:errors="*{systemUrl}"></span>
+                </div>
+            </fieldset>
+
+            <fieldset>
+                <legend>ログイン画面</legend>
+                <div class="field">
+                    <label for="loginUsernameId">ユーザー名フィールドID</label>
+                    <input type="text" id="loginUsernameId" th:field="*{loginUsernameId}" placeholder="txtLoginId">
+                    <span id="errLoginUsernameId" class="error" th:if="${#fields.hasErrors('loginUsernameId')}" th:errors="*{loginUsernameId}"></span>
+                </div>
+                <div class="field">
+                    <label for="loginPasswordId">パスワードフィールドID</label>
+                    <input type="text" id="loginPasswordId" th:field="*{loginPasswordId}" placeholder="txtPassword">
+                    <span id="errLoginPasswordId" class="error" th:if="${#fields.hasErrors('loginPasswordId')}" th:errors="*{loginPasswordId}"></span>
+                </div>
+                <div class="field">
+                    <label for="loginButtonId">ログインボタンID</label>
+                    <input type="text" id="loginButtonId" th:field="*{loginButtonId}" placeholder="btnLogin">
+                    <span id="errLoginButtonId" class="error" th:if="${#fields.hasErrors('loginButtonId')}" th:errors="*{loginButtonId}"></span>
+                </div>
+            </fieldset>
+
+            <fieldset>
+                <legend>ホーム画面</legend>
+                <div class="field">
+                    <label for="homeDateInputId">日付入力ID</label>
+                    <input type="text" id="homeDateInputId" th:field="*{homeDateInputId}" placeholder="txtStrYmd">
+                    <span id="errHomeDateInputId" class="error" th:if="${#fields.hasErrors('homeDateInputId')}" th:errors="*{homeDateInputId}"></span>
+                </div>
+                <div class="field">
+                    <label for="homeTempInputButtonId">臨時入力ボタンID</label>
+                    <input type="text" id="homeTempInputButtonId" th:field="*{homeTempInputButtonId}" placeholder="btnTempInput">
+                    <span id="errHomeTempInputButtonId" class="error" th:if="${#fields.hasErrors('homeTempInputButtonId')}" th:errors="*{homeTempInputButtonId}"></span>
+                </div>
+                <div class="field">
+                    <label for="homeBeforeHygieneButtonId">始業前衛生 遷移ボタンID</label>
+                    <input type="text" id="homeBeforeHygieneButtonId" th:field="*{homeBeforeHygieneButtonId}" placeholder="btnBeforeHygiene">
+                    <span id="errHomeBeforeHygieneButtonId" class="error" th:if="${#fields.hasErrors('homeBeforeHygieneButtonId')}" th:errors="*{homeBeforeHygieneButtonId}"></span>
+                </div>
+                <div class="field">
+                    <label for="homeBeforeProductButtonId">始業前製品 遷移ボタンID</label>
+                    <input type="text" id="homeBeforeProductButtonId" th:field="*{homeBeforeProductButtonId}" placeholder="btnBeforeProduct">
+                    <span id="errHomeBeforeProductButtonId" class="error" th:if="${#fields.hasErrors('homeBeforeProductButtonId')}" th:errors="*{homeBeforeProductButtonId}"></span>
+                </div>
+                <div class="field">
+                    <label for="homeAfterHygieneButtonId">終業前衛生 遷移ボタンID</label>
+                    <input type="text" id="homeAfterHygieneButtonId" th:field="*{homeAfterHygieneButtonId}" placeholder="btnAfterHygiene">
+                    <span id="errHomeAfterHygieneButtonId" class="error" th:if="${#fields.hasErrors('homeAfterHygieneButtonId')}" th:errors="*{homeAfterHygieneButtonId}"></span>
+                </div>
+                <div class="field">
+                    <label for="homeAfterProductButtonId">終業前製品 遷移ボタンID</label>
+                    <input type="text" id="homeAfterProductButtonId" th:field="*{homeAfterProductButtonId}" placeholder="btnAfterProduct">
+                    <span id="errHomeAfterProductButtonId" class="error" th:if="${#fields.hasErrors('homeAfterProductButtonId')}" th:errors="*{homeAfterProductButtonId}"></span>
+                </div>
+            </fieldset>
+
+            <fieldset>
+                <legend>各登録画面（共通）</legend>
+                <div class="field">
+                    <label for="registerButtonId">登録ボタンID</label>
+                    <input type="text" id="registerButtonId" th:field="*{registerButtonId}" placeholder="btnRegister">
+                    <span id="errRegisterButtonId" class="error" th:if="${#fields.hasErrors('registerButtonId')}" th:errors="*{registerButtonId}"></span>
+                </div>
+                <div class="field">
+                    <label for="popupOkButtonId">ポップアップOKボタンID</label>
+                    <input type="text" id="popupOkButtonId" th:field="*{popupOkButtonId}" placeholder="btnPopupOk">
+                    <span id="errPopupOkButtonId" class="error" th:if="${#fields.hasErrors('popupOkButtonId')}" th:errors="*{popupOkButtonId}"></span>
+                </div>
+            </fieldset>
+
+            <fieldset>
+                <legend>終業前記録製品管理画面（追加）</legend>
+                <div class="field">
+                    <label for="batchRegisterButtonId">一括登録ボタンID</label>
+                    <input type="text" id="batchRegisterButtonId" th:field="*{batchRegisterButtonId}" placeholder="btnBatchRegister">
+                    <span id="errBatchRegisterButtonId" class="error" th:if="${#fields.hasErrors('batchRegisterButtonId')}" th:errors="*{batchRegisterButtonId}"></span>
+                </div>
+            </fieldset>
+
+            <div class="actions">
+                <button type="submit" id="btnSave" class="btn primary">保存</button>
+                <a id="btnCancel" class="btn" th:href="@{/}">キャンセル</a>
+            </div>
+        </form>
+    </main>
+</body>
+</html>

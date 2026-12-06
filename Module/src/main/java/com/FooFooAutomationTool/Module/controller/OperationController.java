@@ -28,7 +28,7 @@ public class OperationController {
             RedirectAttributes attrs) {
         if (form.getDateFrom() != null && form.getDateTo() != null
                 && form.getDateFrom().isAfter(form.getDateTo())) {
-            result.reject("dateRange", "終了日付は開始日以降をしてください");
+            result.reject("dateRange", "終了日付は開始日以降を指定してください");
         }
         if (result.hasErrors()) {
             return "home";

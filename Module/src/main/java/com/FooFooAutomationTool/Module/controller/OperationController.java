@@ -12,6 +12,7 @@ import jakarta.validation.Valid;
 
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import org.springframework.web.bind.annotation.ResponseBody;
 
 @Controller
 public class OperationController {
@@ -38,4 +39,16 @@ public class OperationController {
         return "redirect:/";
     }
 
+    @PostMapping("/exit")
+    @ResponseBody
+    public void exit() {
+        new Thread(() -> {
+            try {
+                Thread.sleep(500);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+            System.exit(0);
+        }).start();
+    }
 }

@@ -8,10 +8,17 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
 
+import static org.mockito.Mockito.when;
+
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
+
+import com.FooFooAutomationTool.Module.model.AutomationSettings;
+import com.FooFooAutomationTool.Module.service.SettingsService;
 
 /**
  * {@link OperationController}（操作画面）の画面遷移と入力検証を確認するテスト。
@@ -24,7 +31,7 @@ import org.springframework.test.web.servlet.MockMvc;
  *
  * <p>
  * 検証するのは次の 2 点。
- * </p>ｃ
+ * </p>
  * <ul>
  * <li>画面が正しく選ばれること（{@code home} が表示されるか、{@code /} へリダイレクトされるか）</li>
  * <li>入力が正しくない時に、意図した項目だけにエラーが付くこと</li>
@@ -43,6 +50,29 @@ public class OperationControllerTest {
      */
     @Autowired
     private MockMvc mockMvc;
+
+    /** 設定の読み込みを差し替える。既定では「設定済み」として扱う。 */
+    @MockitoBean
+    private SettingsService settingsService;
+
+    @BeforeEach
+    void setUp() {
+        AutomationSettings complete = new AutomationSettings();
+        complete.setSystemUrl("http://localhost:9999/login");
+        complete.setLoginUsernameId("a");
+        complete.setLoginPasswordId("a");
+        complete.setLoginButtonId("a");
+        complete.setHomeDateInputId("a");
+        complete.setHomeTempInputButtonId("a");
+        complete.setHomeBeforeHygieneButtonId("a");
+        complete.setHomeBeforeProductButtonId("a");
+        complete.setHomeAfterHygieneButtonId("a");
+        complete.setHomeAfterProductButtonId("a");
+        complete.setRegisterButtonId("a");
+        complete.setPopupOkButtonId("a");
+        complete.setBatchRegisterButtonId("a");
+        when(settingsService.load()).thenReturn(complete);
+    }
 
     /**
      * GET {@code /} で操作画面が表示されることを確認する。
@@ -213,5 +243,24 @@ public class OperationControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(view().name("home"))
                 .andExpect(model().attributeErrorCount("operationForm", 1)); // 全体エラー 1 件
+    }
+
+    /**
+     * 設定が未入力の時、設定を促すメッセージを付けて操作画面が再表示され、自動処理に進まないことを確認する。
+     *
+     * @throws Exception リクエスト実行中の例外（テストの失敗として扱う）
+     */
+    @Test
+    void postExecute_settingsIncomplete_showsWarning() throws Exception {
+        when(settingsService.load()).thenReturn(new AutomationSettings()); // 設定が空
+
+        mockMvc.perform(post("/execute")
+                .param("username", "user")
+                .param("password", "pass")
+                .param("dateFrom", "2026-01-01")
+                .param("dateTo", "2026-01-02"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("home"))
+                .andExpect(model().attribute("message", "先に設定画面で設定してください"));
     }
 }

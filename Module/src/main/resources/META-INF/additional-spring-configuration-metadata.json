@@ -1,0 +1,10 @@
+{
+  "properties": [
+    {
+      "name": "foofoo.open-browser",
+      "type": "java.lang.Boolean",
+      "description": "起動後にブラウザで操作画面を自動で開くか。画面を持たない環境（WSL など）や開発時は false にする。",
+      "defaultValue": true
+    }
+  ]
+}

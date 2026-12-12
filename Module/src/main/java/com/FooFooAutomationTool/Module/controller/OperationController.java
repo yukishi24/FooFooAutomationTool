@@ -7,6 +7,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 
 import com.FooFooAutomationTool.Module.model.OperationForm;
+import com.FooFooAutomationTool.Module.service.SettingsService;
 
 import jakarta.validation.Valid;
 
@@ -60,6 +61,12 @@ import org.springframework.web.bind.annotation.ResponseBody;
 @Controller
 public class OperationController {
 
+    private final SettingsService settingsService;
+
+    public OperationController(SettingsService settingsService) {
+        this.settingsService = settingsService;
+    }
+
     /**
      * 操作画面を表示する。
      *
@@ -91,6 +98,8 @@ public class OperationController {
      * <li>開始日が終了日より後でないかを確認する。後なら全体エラーを追加する。</li>
      * <li>エラーがあれば、リダイレクトせずに {@code home} を返す。
      * リダイレクトすると入力値とエラーが消えてしまうため。</li>
+     * <li>設定（URL と各 ID）が未入力なら、設定を促すメッセージを付けて {@code home} を返す。
+     * 自動処理には進まない。この場合はリダイレクトしないので、入力値は画面に残る。</li>
      * <li>エラーがなければ、通知メッセージを設定して {@code /} へリダイレクトする。</li>
      * </ol>
      *
@@ -102,13 +111,15 @@ public class OperationController {
      * @param form  画面から送られた入力値。検証済み
      * @param result 検証結果（項目ごとのエラーと全体エラー）
      * @param attrs リダイレクト先へ値を引き継ぐための入れ物
-     * @return エラー時は {@code home}、成功時は {@code redirect:/}
+     * @param model 画面へ値を渡すためのモデル（設定未入力のメッセージ用）
+     * @return エラー・設定未入力の時は {@code home}、成功時は {@code redirect:/}
      */
     @PostMapping("/execute")
     public String execute(
             @Valid @ModelAttribute("operationForm") OperationForm form,
             BindingResult result,
-            RedirectAttributes attrs) {
+            RedirectAttributes attrs,
+            Model model) {
         // 日付が両方入っている時だけ前後を比較する。
         // 未入力（null）は @NotNull が別途エラーにするので、ここでは二重にエラーにしない
         if (form.getDateFrom() != null && form.getDateTo() != null
@@ -118,6 +129,12 @@ public class OperationController {
         }
         if (result.hasErrors()) {
             // リダイレクトしない。入力値（パスワードを除く）とエラーを画面に残して再表示する
+            return "home";
+        }
+
+        // 設定が空のまま自動処理に進まないようにする。再表示なので model に積む（画面では messageArea に出る）
+        if (!settingsService.load().isComplete()) {
+            model.addAttribute("message", "先に設定画面で設定してください");
             return "home";
         }
 

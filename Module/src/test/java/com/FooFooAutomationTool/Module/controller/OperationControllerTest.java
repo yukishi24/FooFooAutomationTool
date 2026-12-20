@@ -8,6 +8,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
 
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.when;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -18,6 +19,8 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 import com.FooFooAutomationTool.Module.model.AutomationSettings;
+import com.FooFooAutomationTool.Module.service.AutomationService;
+import com.FooFooAutomationTool.Module.service.LoginException;
 import com.FooFooAutomationTool.Module.service.SettingsService;
 
 /**
@@ -54,6 +57,10 @@ public class OperationControllerTest {
     /** 設定の読み込みを差し替える。既定では「設定済み」として扱う。 */
     @MockitoBean
     private SettingsService settingsService;
+
+    /** 自動処理を差し替える。実 Chrome は起動しない。 */
+    @MockitoBean
+    private AutomationService automationService;
 
     @BeforeEach
     void setUp() {
@@ -262,5 +269,25 @@ public class OperationControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(view().name("home"))
                 .andExpect(model().attribute("message", "先に設定画面で設定してください"));
+    }
+
+    /**
+     * ログインに失敗した時、メッセージを全体エラーに出して操作画面が再表示されることを確認する。
+     *
+     * @throws Exception リクエスト実行中の例外（テストの失敗として扱う）
+     */
+    @Test
+    void postExecute_loginFailed_showsGlobalError() throws Exception {
+        doThrow(new LoginException("ログインに失敗しました"))
+                .when(automationService).checkLogin(org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.any());
+
+        mockMvc.perform(post("/execute")
+                .param("username", "user")
+                .param("password", "pass")
+                .param("dateFrom", "2026-01-01")
+                .param("dateTo", "2026-01-02"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("home"))
+                .andExpect(model().attributeErrorCount("operationForm", 1));
     }
 }

@@ -6,7 +6,12 @@ import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 
+import java.util.concurrent.atomic.AtomicBoolean;
+
+import com.FooFooAutomationTool.Module.model.AutomationSettings;
 import com.FooFooAutomationTool.Module.model.OperationForm;
+import com.FooFooAutomationTool.Module.service.AutomationService;
+import com.FooFooAutomationTool.Module.service.LoginException;
 import com.FooFooAutomationTool.Module.service.SettingsService;
 
 import jakarta.validation.Valid;
@@ -40,7 +45,7 @@ import org.springframework.web.bind.annotation.ResponseBody;
  * <tr>
  * <td>POST</td>
  * <td>{@code /execute}</td>
- * <td>入力を検証し、問題がなければ受け付ける</td>
+ * <td>入力を検証し、問題がなければログインを確認する</td>
  * <td>エラー時は {@code home}、成功時は {@code /} へリダイレクト</td>
  * </tr>
  * <tr>
@@ -52,8 +57,8 @@ import org.springframework.web.bind.annotation.ResponseBody;
  * </table>
  *
  * <p>
- * 注意: 現時点の {@code /execute} は入力検証までで、自動処理（ログインや登録）は未実装。
- * 自動処理は後続のスプリントで {@code AutomationService} から呼び出す予定。
+ * 注意: 現時点の {@code /execute} は入力検証とログインの確認（{@code AutomationService#checkLogin}）まで。
+ * 4 画面の登録処理は後続のスプリントで実装する。
  * </p>
  *
  * @see OperationForm
@@ -62,9 +67,14 @@ import org.springframework.web.bind.annotation.ResponseBody;
 public class OperationController {
 
     private final SettingsService settingsService;
+    private final AutomationService automationService;
 
-    public OperationController(SettingsService settingsService) {
+    /** 実行中フラグ。二重実行を防ぐ。 */
+    private final AtomicBoolean running = new AtomicBoolean(false);
+
+    public OperationController(SettingsService settingsService, AutomationService automationService) {
         this.settingsService = settingsService;
+        this.automationService = automationService;
     }
 
     /**
@@ -100,7 +110,9 @@ public class OperationController {
      * リダイレクトすると入力値とエラーが消えてしまうため。</li>
      * <li>設定（URL と各 ID）が未入力なら、設定を促すメッセージを付けて {@code home} を返す。
      * 自動処理には進まない。この場合はリダイレクトしないので、入力値は画面に残る。</li>
-     * <li>エラーがなければ、通知メッセージを設定して {@code /} へリダイレクトする。</li>
+     * <li>ログインを確認する。{@link LoginException} なら全体エラーにして {@code home} を返す。
+     * 実行中の再リクエストは拒否する。</li>
+     * <li>成功なら、通知メッセージを設定して {@code /} へリダイレクトする。</li>
      * </ol>
      *
      * <p>
@@ -133,13 +145,29 @@ public class OperationController {
         }
 
         // 設定が空のまま自動処理に進まないようにする。再表示なので model に積む（画面では messageArea に出る）
-        if (!settingsService.load().isComplete()) {
+        AutomationSettings settings = settingsService.load();
+        if (!settings.isComplete()) {
             model.addAttribute("message", "先に設定画面で設定してください");
             return "home";
         }
 
+        // 二重実行の防止。実行中に別のリクエストが来たら拒否する
+        if (!running.compareAndSet(false, true)) {
+            result.reject("running", "実行中です。完了するまでお待ちください");
+            return "home";
+        }
+        try {
+            // 同期処理のため、完了までリクエストがブロックする（画面は runningMessage を表示）
+            automationService.checkLogin(form, settings);
+        } catch (LoginException e) {
+            result.reject("loginFailed", e.getMessage());
+            return "home";
+        } finally {
+            running.set(false);
+        }
+
         // フラッシュ属性は、リダイレクト先の 1 回の表示にだけ引き継がれる。画面では messageArea に出る
-        attrs.addFlashAttribute("message", "入力を受け付けました(自動処理は未実装です)");
+        attrs.addFlashAttribute("message", "ログインに成功しました（登録処理は次のスプリントで実装）");
         return "redirect:/";
     }
 

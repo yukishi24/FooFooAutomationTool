@@ -5,6 +5,18 @@
       "type": "java.lang.Boolean",
       "description": "起動後にブラウザで操作画面を自動で開くか。画面を持たない環境（WSL など）や開発時は false にする。",
       "defaultValue": true
+    },
+    {
+      "name": "foofoo.headless",
+      "type": "java.lang.Boolean",
+      "description": "Chrome をヘッドレスで起動するか（開発・テスト用）。",
+      "defaultValue": false
+    },
+    {
+      "name": "foofoo.wait-seconds",
+      "type": "java.lang.Integer",
+      "description": "要素・ポップアップの待機タイムアウト（秒）。",
+      "defaultValue": 10
     }
   ]
 }

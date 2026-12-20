@@ -34,3 +34,9 @@ dependencies {
 tasks.named('test') {
 	useJUnitPlatform()
 }
+
+// 開発用: WSL では 127.0.0.1 限定だと Windows のブラウザから届かないため、bootRun の時だけ全アドレスで待ち受ける。
+// 配布する jar / アプリには影響しない（application.properties は 127.0.0.1 のまま）。
+tasks.named('bootRun') {
+    environment 'SERVER_ADDRESS', '0.0.0.0'
+}

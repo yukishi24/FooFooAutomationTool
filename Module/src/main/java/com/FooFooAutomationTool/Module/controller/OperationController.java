@@ -10,6 +10,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 
 import com.FooFooAutomationTool.Module.model.AutomationSettings;
 import com.FooFooAutomationTool.Module.model.OperationForm;
+import com.FooFooAutomationTool.Module.model.ProcessResult;
 import com.FooFooAutomationTool.Module.service.AutomationService;
 import com.FooFooAutomationTool.Module.service.LoginException;
 import com.FooFooAutomationTool.Module.service.SettingsService;
@@ -45,8 +46,14 @@ import org.springframework.web.bind.annotation.ResponseBody;
  * <tr>
  * <td>POST</td>
  * <td>{@code /execute}</td>
- * <td>入力を検証し、問題がなければログインを確認する</td>
- * <td>エラー時は {@code home}、成功時は {@code /} へリダイレクト</td>
+ * <td>入力を検証し、問題がなければ 4 画面の登録を実行する</td>
+ * <td>エラー時は {@code home}、成功時は {@code /result} へリダイレクト</td>
+ * </tr>
+ * <tr>
+ * <td>GET</td>
+ * <td>{@code /result}</td>
+ * <td>実行結果を表示する（結果が無ければ {@code /} へ）</td>
+ * <td>{@code executed}</td>
  * </tr>
  * <tr>
  * <td>POST</td>
@@ -57,8 +64,7 @@ import org.springframework.web.bind.annotation.ResponseBody;
  * </table>
  *
  * <p>
- * 注意: 現時点の {@code /execute} は入力検証とログインの確認（{@code AutomationService#checkLogin}）まで。
- * 4 画面の登録処理は後続のスプリントで実装する。
+ * {@code /execute} は同期処理で、完了後に結果画面（{@code /result}）へリダイレクトする。
  * </p>
  *
  * @see OperationForm
@@ -110,9 +116,9 @@ public class OperationController {
      * リダイレクトすると入力値とエラーが消えてしまうため。</li>
      * <li>設定（URL と各 ID）が未入力なら、設定を促すメッセージを付けて {@code home} を返す。
      * 自動処理には進まない。この場合はリダイレクトしないので、入力値は画面に残る。</li>
-     * <li>ログインを確認する。{@link LoginException} なら全体エラーにして {@code home} を返す。
+     * <li>4 画面の登録を実行する。{@link LoginException} なら全体エラーにして {@code home} を返す。
      * 実行中の再リクエストは拒否する。</li>
-     * <li>成功なら、通知メッセージを設定して {@code /} へリダイレクトする。</li>
+     * <li>完了したら、結果を設定して {@code /result} へリダイレクトする。</li>
      * </ol>
      *
      * <p>
@@ -124,7 +130,7 @@ public class OperationController {
      * @param result 検証結果（項目ごとのエラーと全体エラー）
      * @param attrs リダイレクト先へ値を引き継ぐための入れ物
      * @param model 画面へ値を渡すためのモデル（設定未入力のメッセージ用）
-     * @return エラー・設定未入力の時は {@code home}、成功時は {@code redirect:/}
+     * @return エラー・設定未入力の時は {@code home}、完了時は {@code redirect:/result}
      */
     @PostMapping("/execute")
     public String execute(
@@ -158,7 +164,8 @@ public class OperationController {
         }
         try {
             // 同期処理のため、完了までリクエストがブロックする（画面は runningMessage を表示）
-            automationService.checkLogin(form, settings);
+            ProcessResult processResult = automationService.execute(form, settings);
+            attrs.addFlashAttribute("result", processResult);
         } catch (LoginException e) {
             result.reject("loginFailed", e.getMessage());
             return "home";
@@ -166,9 +173,19 @@ public class OperationController {
             running.set(false);
         }
 
-        // フラッシュ属性は、リダイレクト先の 1 回の表示にだけ引き継がれる。画面では messageArea に出る
-        attrs.addFlashAttribute("message", "ログインに成功しました（登録処理は次のスプリントで実装）");
-        return "redirect:/";
+        // 結果はフラッシュ属性で /result へ引き継ぐ（リダイレクト先の 1 回の表示にだけ有効）
+        return "redirect:/result";
+    }
+
+    /**
+     * 実行結果画面を表示する。結果が無い（リロードされた等）場合は操作画面へ戻す。
+     */
+    @GetMapping("/result")
+    public String getResult(Model model) {
+        if (!model.containsAttribute("result")) {
+            return "redirect:/";
+        }
+        return "executed";
     }
 
     /**

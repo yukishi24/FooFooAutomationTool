@@ -18,7 +18,12 @@ import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
+import java.time.LocalDate;
+import java.util.List;
+
 import com.FooFooAutomationTool.Module.model.AutomationSettings;
+import com.FooFooAutomationTool.Module.model.DateProcessResult;
+import com.FooFooAutomationTool.Module.model.ProcessResult;
 import com.FooFooAutomationTool.Module.service.AutomationService;
 import com.FooFooAutomationTool.Module.service.LoginException;
 import com.FooFooAutomationTool.Module.service.SettingsService;
@@ -116,15 +121,37 @@ public class OperationControllerTest {
      * @throws Exception リクエスト実行中の例外（テストの失敗として扱う）
      */
     @Test
-    void postExecute_validForm_redirectsToHome() throws Exception {
+    void postExecute_validForm_redirectsToResult() throws Exception {
+        when(automationService.execute(org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.any()))
+                .thenReturn(new ProcessResult(List.of(DateProcessResult.success(LocalDate.of(2026, 1, 1)))));
         mockMvc.perform(post("/execute")
                 .param("username", "user")
                 .param("password", "pass")
                 .param("dateFrom", "2026-01-01")
                 .param("dateTo", "2026-01-02"))
                 .andExpect(status().is3xxRedirection()) // リダイレクト（3xx）が返る
-                .andExpect(redirectedUrl("/")) // 遷移先は /
-                .andExpect(flash().attributeExists("message")); // 通知メッセージが渡される
+                .andExpect(redirectedUrl("/result")) // 遷移先は /result
+                .andExpect(flash().attributeExists("result")); // 結果が渡される
+    }
+
+    /** flash に結果がある時、結果画面が表示される（成功・失敗が混在するケース）。 */
+    @Test
+    void getResult_withResult_showsExecutedView() throws Exception {
+        ProcessResult result = new ProcessResult(List.of(
+                DateProcessResult.success(LocalDate.of(2026, 1, 1)),
+                DateProcessResult.failure(LocalDate.of(2026, 1, 2), "終業前記録製品管理で失敗: テスト")));
+
+        mockMvc.perform(get("/result").flashAttr("result", result))
+                .andExpect(status().isOk())
+                .andExpect(view().name("executed"));
+    }
+
+    /** 結果が無い（リロード等）場合は操作画面へ戻る。 */
+    @Test
+    void getResult_withoutResult_redirectsToHome() throws Exception {
+        mockMvc.perform(get("/result"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/"));
     }
 
     /**
@@ -279,7 +306,7 @@ public class OperationControllerTest {
     @Test
     void postExecute_loginFailed_showsGlobalError() throws Exception {
         doThrow(new LoginException("ログインに失敗しました"))
-                .when(automationService).checkLogin(org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.any());
+                .when(automationService).execute(org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.any());
 
         mockMvc.perform(post("/execute")
                 .param("username", "user")

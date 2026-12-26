@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FooFoo 自動入力ツール：設定</title>
+    <link rel="stylesheet" href="../static/css/common.css" th:href="@{/css/common.css}">
+</head>
+<body>
+    <main class="container wide">
+        <h1>FooFoo 自動入力ツール：設定画面</h1>
+
+        <div class="hint" id="idHint">
+            <strong>ボタン・入力欄の入力方法（URL の項目は各欄の説明を参照）</strong>
+            <ul>
+                <li>要素に ID がある場合は、その ID をそのまま入力します（例: <code>btnLogin</code>）。</li>
+                <li>ID が無い場合は、CSS セレクタを入力します。<code>input</code> タグのクラスで指定します（例: <code>input.btn-login</code>。クラスが複数ある場合は <code>input.btn-login.primary</code> のように <code>.</code> でつなぎます）。同じクラスの要素が他にもあるときは、ID を持つ親要素から辿ります（例: <code>#loginBox input.btn-login</code>）。</li>
+                <li>英数字・<code>_</code>・<code>-</code> だけの値は ID、それ以外は CSS セレクタとして扱われます。</li>
+                <li>ブラウザの開発者ツールのコンソールで <code>document.querySelectorAll('入力する値')</code> を実行し、対象が1件だけ返るか確認してください（ID の場合は <code>#ID</code> で確認）。</li>
+            </ul>
+        </div>
+
+        <form id="settingsForm" th:action="@{/settings}" th:object="${settingsForm}" method="post">
+
+            <fieldset>
+                <legend>基本設定</legend>
+                <div class="field">
+                    <label for="systemUrl">システムURL</label>
+                    <input type="text" id="systemUrl" th:field="*{systemUrl}" placeholder="https://xxxxxxxx.com/login">
+                    <span id="errSystemUrl" class="error" th:if="${#fields.hasErrors('systemUrl')}" th:errors="*{systemUrl}"></span>
+                </div>
+            </fieldset>
+
+            <fieldset>
+                <legend>ログイン画面</legend>
+                <div class="field">
+                    <label for="mainUrl">メイン画面URL（ログイン成功の判定に使用）</label>
+                    <input type="text" id="mainUrl" th:field="*{mainUrl}" placeholder="https://facilis.jp/main/main">
+                    <span id="errMainUrl" class="error" th:if="${#fields.hasErrors('mainUrl')}" th:errors="*{mainUrl}"></span>
+                </div>
+                <div class="field">
+                    <label for="loginUsernameId">ユーザー名フィールド ID または CSSセレクタ</label>
+                    <input type="text" id="loginUsernameId" th:field="*{loginUsernameId}" placeholder="txtLoginId">
+                    <small class="example" id="exLoginUsernameId">入力例　ID: <code>txtLoginId</code>　／　ID なし(クラス): <code>input.クラス名</code></small>
+                    <span id="errLoginUsernameId" class="error" th:if="${#fields.hasErrors('loginUsernameId')}" th:errors="*{loginUsernameId}"></span>
+                </div>
+                <div class="field">
+                    <label for="loginPasswordId">パスワードフィールド ID または CSSセレクタ</label>
+                    <input type="text" id="loginPasswordId" th:field="*{loginPasswordId}" placeholder="txtPassword">
+                    <small class="example" id="exLoginPasswordId">入力例　ID: <code>txtPassword</code>　／　ID なし(クラス): <code>input.クラス名</code></small>
+                    <span id="errLoginPasswordId" class="error" th:if="${#fields.hasErrors('loginPasswordId')}" th:errors="*{loginPasswordId}"></span>
+                </div>
+                <div class="field">
+                    <label for="loginButtonId">ログインボタン ID または CSSセレクタ</label>
+                    <input type="text" id="loginButtonId" th:field="*{loginButtonId}" placeholder="btnLogin">
+                    <small class="example" id="exLoginButtonId">入力例　ID: <code>btnLogin</code>　／　ID なし(クラス): <code>input.クラス名</code></small>
+                    <span id="errLoginButtonId" class="error" th:if="${#fields.hasErrors('loginButtonId')}" th:errors="*{loginButtonId}"></span>
+                </div>
+            </fieldset>
+
+            <fieldset>
+                <legend>各画面のURL</legend>
+                <p class="note" id="urlNote">日付を入れる位置を <code>{date}</code>（処理日。例: 2026-12-25）、今日の日付を入れる位置を <code>{today}</code>（例: 2026,12,26）と書きます。ブラウザで画面を開き、アドレスバーの URL をコピーして日付の部分を書き換えてください。</p>
+                <div class="field">
+                    <label for="beforeHygieneUrl">始業前衛生管理 URL</label>
+                    <input type="text" id="beforeHygieneUrl" th:field="*{beforeHygieneUrl}" placeholder="https://facilis.jp/hygnmgmt/hygnmgmt?ItemTypeCD=10&amp;HygnMgmtRecSN=&amp;RecDate={today}&amp;Rinji_Jyotai=ON&amp;Rinji_Date={date}">
+                    <span id="errBeforeHygieneUrl" class="error" th:if="${#fields.hasErrors('beforeHygieneUrl')}" th:errors="*{beforeHygieneUrl}"></span>
+                </div>
+                <div class="field">
+                    <label for="beforeProductUrl">始業前製品管理 URL</label>
+                    <input type="text" id="beforeProductUrl" th:field="*{beforeProductUrl}" placeholder="https://facilis.jp/prodmgmt_open/prodmgmt_open?ItemTypeCD=20&amp;ProdMgmtRecSN=&amp;RecDate={today}&amp;Rinji_Jyotai=ON&amp;Rinji_Date={date}">
+                    <span id="errBeforeProductUrl" class="error" th:if="${#fields.hasErrors('beforeProductUrl')}" th:errors="*{beforeProductUrl}"></span>
+                </div>
+                <div class="field">
+                    <label for="afterHygieneUrl">終業後衛生管理 URL</label>
+                    <input type="text" id="afterHygieneUrl" th:field="*{afterHygieneUrl}" placeholder="https://facilis.jp/hygnmgmt/hygnmgmt?ItemTypeCD=11&amp;HygnMgmtRecSN=&amp;RecDate={today}&amp;Rinji_Jyotai=ON&amp;Rinji_Date={date}">
+                    <span id="errAfterHygieneUrl" class="error" th:if="${#fields.hasErrors('afterHygieneUrl')}" th:errors="*{afterHygieneUrl}"></span>
+                </div>
+                <div class="field">
+                    <label for="afterProductUrl">終業後製品管理 URL</label>
+                    <input type="text" id="afterProductUrl" th:field="*{afterProductUrl}" placeholder="https://facilis.jp/prodmgmt_close/prodmgmt_close?ItemTypeCD=21&amp;ProdMgmtRecSN=,,,,&amp;RecDate={today}&amp;Rinji_Jyotai=ON&amp;Rinji_Date={date}">
+                    <span id="errAfterProductUrl" class="error" th:if="${#fields.hasErrors('afterProductUrl')}" th:errors="*{afterProductUrl}"></span>
+                </div>
+            </fieldset>
+
+            <fieldset>
+                <legend>各登録画面（共通）</legend>
+                <p class="note" id="popupNote">登録後に表示される「登録完了」のポップアップ（ブラウザ標準のダイアログ）は、自動で OK を押すため設定は不要です。</p>
+                <div class="field">
+                    <label for="registerButtonId">登録ボタン ID または CSSセレクタ</label>
+                    <input type="text" id="registerButtonId" th:field="*{registerButtonId}" placeholder="btnRegister">
+                    <small class="example" id="exRegisterButtonId">入力例　ID: <code>btnRegister</code>　／　ID なし(クラス): <code>input.クラス名</code></small>
+                    <span id="errRegisterButtonId" class="error" th:if="${#fields.hasErrors('registerButtonId')}" th:errors="*{registerButtonId}"></span>
+                </div>
+            </fieldset>
+
+            <fieldset>
+                <legend>終業前記録製品管理画面（追加）</legend>
+                <div class="field">
+                    <label for="batchRegisterButtonId">一括登録ボタン ID または CSSセレクタ</label>
+                    <input type="text" id="batchRegisterButtonId" th:field="*{batchRegisterButtonId}" placeholder="btnBatchRegister">
+                    <small class="example" id="exBatchRegisterButtonId">入力例　ID: <code>btnBatchRegister</code>　／　ID なし(クラス): <code>input.クラス名</code></small>
+                    <span id="errBatchRegisterButtonId" class="error" th:if="${#fields.hasErrors('batchRegisterButtonId')}" th:errors="*{batchRegisterButtonId}"></span>
+                </div>
+            </fieldset>
+
+            <div class="actions">
+                <button type="submit" id="btnSave" class="btn primary">保存</button>
+                <a id="btnCancel" class="btn" th:href="@{/}">キャンセル</a>
+            </div>
+        </form>
+    </main>
+</body>
+</html>

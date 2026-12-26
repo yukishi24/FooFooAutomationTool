@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FooFoo 自動入力ツール：実行結果</title>
+    <link rel="stylesheet" href="../static/css/common.css" th:href="@{/css/common.css}">
+</head>
+<body>
+    <main class="container wide">
+        <h1>FooFoo 自動入力ツール：実行結果</h1>
+
+        <!-- ステータス（allSuccess が true なら完了、false ならエラーあり） -->
+        <p>
+            <span id="statusArea" class="status ok" th:if="${result.allSuccess}">✓ 完了</span>
+            <span id="statusArea" class="status ng" th:unless="${result.allSuccess}">✗ エラーあり</span>
+        </p>
+
+        <!-- サマリ：全N件中 成功X件 / 失敗Y件 -->
+        <p id="summaryArea" class="summary">
+            全<span th:text="${result.dateResults.size()}">0</span>件中
+            成功<span th:text="${result.dateResults.?[success].size()}">0</span>件 /
+            失敗<span th:text="${result.dateResults.?[!success].size()}">0</span>件
+        </p>
+
+        <!-- 処理日付一覧：1日1行 -->
+        <h2>処理日付一覧</h2>
+        <table id="resultTable">
+            <thead>
+                <tr>
+                    <th>日付</th>
+                    <th>結果</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="r : ${result.dateResults}" th:classappend="${!r.success} ? 'row-error'">
+                    <td th:text="${r.date}">2024-01-01</td>
+                    <td>
+                        <span th:if="${r.success}">✓ 成功</span>
+                        <span th:unless="${r.success}">✗ エラー</span>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+
+        <!-- エラー詳細：失敗がある時だけ表示 -->
+        <div th:unless="${result.allSuccess}">
+            <h2>エラー詳細</h2>
+            <ul id="errorList" class="error-list">
+                <li th:each="r : ${result.dateResults}" th:unless="${r.success}"
+                    th:text="${r.date} + ' : ' + ${r.errorMessage}">2024-01-03 : ログインタイムアウト</li>
+            </ul>
+        </div>
+
+        <div class="actions">
+            <a id="btnBack" class="btn primary" th:href="@{/}">操作画面へ戻る</a>
+        </div>
+    </main>
+</body>
+</html>

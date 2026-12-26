@@ -2,7 +2,6 @@ package com.FooFooAutomationTool.Module.pages;
 
 import java.time.Duration;
 
-import org.openqa.selenium.By;
 import org.openqa.selenium.TimeoutException;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
@@ -31,10 +30,10 @@ abstract class BasePage {
     /** クリックできる状態になるまで待ってクリックする。見つからなければ {@link ScreenException}。 */
     protected void click(String label, String id) {
         try {
-            WebElement element = wait.until(ExpectedConditions.elementToBeClickable(By.id(id)));
+            WebElement element = wait.until(ExpectedConditions.elementToBeClickable(Locators.of(id)));
             element.click();
         } catch (TimeoutException e) {
-            throw new ScreenException(label + "（ID: " + id + "）が見つからない、または押せません", e);
+            throw new ScreenException(label + "（指定: " + id + "）が見つからない、または押せません", e);
         }
     }
 }

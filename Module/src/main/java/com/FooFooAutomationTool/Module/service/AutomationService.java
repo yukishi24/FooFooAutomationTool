@@ -17,7 +17,6 @@ import com.FooFooAutomationTool.Module.pages.AfterHygienePage;
 import com.FooFooAutomationTool.Module.pages.AfterProductPage;
 import com.FooFooAutomationTool.Module.pages.BeforeHygienePage;
 import com.FooFooAutomationTool.Module.pages.BeforeProductPage;
-import com.FooFooAutomationTool.Module.pages.HomePage;
 import com.FooFooAutomationTool.Module.pages.LoginPage;
 
 /**
@@ -97,34 +96,29 @@ public class AutomationService {
         }
     }
 
-    /** 1 日分（4 画面）を順に処理する。失敗時は画面名・完了済み画面を含む {@link ScreenException}。 */
+    /** 1 日分（4 画面）を、URL を直接開いて順に処理する。失敗時は画面名・完了済み画面を含む {@link ScreenException}。 */
     private void processOneDate(WebDriver driver, AutomationSettings settings, LocalDate date) {
-        HomePage home = createHomePage(driver, settings);
         List<String> done = new ArrayList<>();
 
         runScreen(done, BeforeHygienePage.SCREEN_NAME, () -> {
-            home.inputDateAndActivate(date);
-            home.clickNavButton(settings.getHomeBeforeHygieneButtonId());
-            createBeforeHygienePage(driver, settings).register();
-            home.returnToHome();
+            BeforeHygienePage page = createBeforeHygienePage(driver, settings);
+            page.open(date);
+            page.register();
         });
         runScreen(done, BeforeProductPage.SCREEN_NAME, () -> {
-            home.inputDateAndActivate(date);
-            home.clickNavButton(settings.getHomeBeforeProductButtonId());
-            createBeforeProductPage(driver, settings).register();
-            home.returnToHome();
+            BeforeProductPage page = createBeforeProductPage(driver, settings);
+            page.open(date);
+            page.register();
         });
         runScreen(done, AfterHygienePage.SCREEN_NAME, () -> {
-            home.inputDateAndActivate(date);
-            home.clickNavButton(settings.getHomeAfterHygieneButtonId());
-            createAfterHygienePage(driver, settings).register();
-            home.returnToHome();
+            AfterHygienePage page = createAfterHygienePage(driver, settings);
+            page.open(date);
+            page.register();
         });
         runScreen(done, AfterProductPage.SCREEN_NAME, () -> {
-            home.inputDateAndActivate(date);
-            home.clickNavButton(settings.getHomeAfterProductButtonId());
-            createAfterProductPage(driver, settings).batchRegisterAndRegister();
-            home.returnToHome();
+            AfterProductPage page = createAfterProductPage(driver, settings);
+            page.open(date);
+            page.batchRegister();
         });
     }
 
@@ -156,10 +150,6 @@ public class AutomationService {
 
     LoginPage createLoginPage(WebDriver driver, AutomationSettings settings) {
         return new LoginPage(driver, settings, factory.getWaitTimeout());
-    }
-
-    HomePage createHomePage(WebDriver driver, AutomationSettings settings) {
-        return new HomePage(driver, settings, factory.getWaitTimeout());
     }
 
     BeforeHygienePage createBeforeHygienePage(WebDriver driver, AutomationSettings settings) {

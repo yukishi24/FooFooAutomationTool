@@ -74,14 +74,12 @@ public class OperationControllerTest {
         complete.setLoginUsernameId("a");
         complete.setLoginPasswordId("a");
         complete.setLoginButtonId("a");
-        complete.setHomeDateInputId("a");
-        complete.setHomeTempInputButtonId("a");
-        complete.setHomeBeforeHygieneButtonId("a");
-        complete.setHomeBeforeProductButtonId("a");
-        complete.setHomeAfterHygieneButtonId("a");
-        complete.setHomeAfterProductButtonId("a");
+        complete.setMainUrl("http://localhost:9999/main");
+        complete.setBeforeHygieneUrl("http://localhost:9999/a?d={date}");
+        complete.setBeforeProductUrl("http://localhost:9999/b?d={date}");
+        complete.setAfterHygieneUrl("http://localhost:9999/c?d={date}");
+        complete.setAfterProductUrl("http://localhost:9999/d?d={date}");
         complete.setRegisterButtonId("a");
-        complete.setPopupOkButtonId("a");
         complete.setBatchRegisterButtonId("a");
         when(settingsService.load()).thenReturn(complete);
     }

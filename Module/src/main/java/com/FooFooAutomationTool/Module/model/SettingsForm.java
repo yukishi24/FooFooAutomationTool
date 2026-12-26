@@ -9,7 +9,7 @@ import lombok.Setter;
  * 設定画面（{@code settings.html}）のフォーム。
  *
  * <p>
- * フィールド名は画面の {@code th:field} と完全に一致させている。13 項目すべて必須。
+ * フィールド名は画面の {@code th:field} と完全に一致させている。11 項目すべて必須。
  * 保存用の {@link AutomationSettings} とは {@link #from(AutomationSettings)} /
  * {@link #toSettings()} で相互に変換する。
  * </p>
@@ -18,44 +18,46 @@ import lombok.Setter;
 @Setter
 public class SettingsForm {
 
+    /** http(s):// で始まり、処理日の差し込み位置 {date} を含む URL。 */
+    private static final String URL_WITH_DATE = "^https?://.*\\{date\\}.*";
+
     @NotBlank(message = "システムURLを入力してください")
     @Pattern(regexp = "^https?://.+", message = "システムURLは http:// または https:// で始めてください")
     private String systemUrl;
 
-    @NotBlank(message = "ユーザー名フィールドIDを入力してください")
+    @NotBlank(message = "ユーザー名フィールドID（またはCSSセレクタ）を入力してください")
     private String loginUsernameId;
 
-    @NotBlank(message = "パスワードフィールドIDを入力してください")
+    @NotBlank(message = "パスワードフィールドID（またはCSSセレクタ）を入力してください")
     private String loginPasswordId;
 
-    @NotBlank(message = "ログインボタンIDを入力してください")
+    @NotBlank(message = "ログインボタンID（またはCSSセレクタ）を入力してください")
     private String loginButtonId;
 
-    @NotBlank(message = "日付入力IDを入力してください")
-    private String homeDateInputId;
+    @NotBlank(message = "メイン画面URLを入力してください")
+    @Pattern(regexp = "^https?://.+", message = "メイン画面URLは http:// または https:// で始めてください")
+    private String mainUrl;
 
-    @NotBlank(message = "臨時入力ボタンIDを入力してください")
-    private String homeTempInputButtonId;
+    @NotBlank(message = "始業前衛生管理のURLを入力してください")
+    @Pattern(regexp = URL_WITH_DATE, message = "http:// または https:// で始め、{date} を含めてください")
+    private String beforeHygieneUrl;
 
-    @NotBlank(message = "始業前衛生 遷移ボタンIDを入力してください")
-    private String homeBeforeHygieneButtonId;
+    @NotBlank(message = "始業前製品管理のURLを入力してください")
+    @Pattern(regexp = URL_WITH_DATE, message = "http:// または https:// で始め、{date} を含めてください")
+    private String beforeProductUrl;
 
-    @NotBlank(message = "始業前製品 遷移ボタンIDを入力してください")
-    private String homeBeforeProductButtonId;
+    @NotBlank(message = "終業後衛生管理のURLを入力してください")
+    @Pattern(regexp = URL_WITH_DATE, message = "http:// または https:// で始め、{date} を含めてください")
+    private String afterHygieneUrl;
 
-    @NotBlank(message = "終業前衛生 遷移ボタンIDを入力してください")
-    private String homeAfterHygieneButtonId;
+    @NotBlank(message = "終業後製品管理のURLを入力してください")
+    @Pattern(regexp = URL_WITH_DATE, message = "http:// または https:// で始め、{date} を含めてください")
+    private String afterProductUrl;
 
-    @NotBlank(message = "終業前製品 遷移ボタンIDを入力してください")
-    private String homeAfterProductButtonId;
-
-    @NotBlank(message = "登録ボタンIDを入力してください")
+    @NotBlank(message = "登録ボタンID（またはCSSセレクタ）を入力してください")
     private String registerButtonId;
 
-    @NotBlank(message = "ポップアップOKボタンIDを入力してください")
-    private String popupOkButtonId;
-
-    @NotBlank(message = "一括登録ボタンIDを入力してください")
+    @NotBlank(message = "一括登録ボタンID（またはCSSセレクタ）を入力してください")
     private String batchRegisterButtonId;
 
     /**
@@ -70,14 +72,12 @@ public class SettingsForm {
         f.setLoginUsernameId(settings.getLoginUsernameId());
         f.setLoginPasswordId(settings.getLoginPasswordId());
         f.setLoginButtonId(settings.getLoginButtonId());
-        f.setHomeDateInputId(settings.getHomeDateInputId());
-        f.setHomeTempInputButtonId(settings.getHomeTempInputButtonId());
-        f.setHomeBeforeHygieneButtonId(settings.getHomeBeforeHygieneButtonId());
-        f.setHomeBeforeProductButtonId(settings.getHomeBeforeProductButtonId());
-        f.setHomeAfterHygieneButtonId(settings.getHomeAfterHygieneButtonId());
-        f.setHomeAfterProductButtonId(settings.getHomeAfterProductButtonId());
+        f.setMainUrl(settings.getMainUrl());
+        f.setBeforeHygieneUrl(settings.getBeforeHygieneUrl());
+        f.setBeforeProductUrl(settings.getBeforeProductUrl());
+        f.setAfterHygieneUrl(settings.getAfterHygieneUrl());
+        f.setAfterProductUrl(settings.getAfterProductUrl());
         f.setRegisterButtonId(settings.getRegisterButtonId());
-        f.setPopupOkButtonId(settings.getPopupOkButtonId());
         f.setBatchRegisterButtonId(settings.getBatchRegisterButtonId());
         return f;
     }
@@ -93,14 +93,12 @@ public class SettingsForm {
         s.setLoginUsernameId(trim(loginUsernameId));
         s.setLoginPasswordId(trim(loginPasswordId));
         s.setLoginButtonId(trim(loginButtonId));
-        s.setHomeDateInputId(trim(homeDateInputId));
-        s.setHomeTempInputButtonId(trim(homeTempInputButtonId));
-        s.setHomeBeforeHygieneButtonId(trim(homeBeforeHygieneButtonId));
-        s.setHomeBeforeProductButtonId(trim(homeBeforeProductButtonId));
-        s.setHomeAfterHygieneButtonId(trim(homeAfterHygieneButtonId));
-        s.setHomeAfterProductButtonId(trim(homeAfterProductButtonId));
+        s.setMainUrl(trim(mainUrl));
+        s.setBeforeHygieneUrl(trim(beforeHygieneUrl));
+        s.setBeforeProductUrl(trim(beforeProductUrl));
+        s.setAfterHygieneUrl(trim(afterHygieneUrl));
+        s.setAfterProductUrl(trim(afterProductUrl));
         s.setRegisterButtonId(trim(registerButtonId));
-        s.setPopupOkButtonId(trim(popupOkButtonId));
         s.setBatchRegisterButtonId(trim(batchRegisterButtonId));
         return s;
     }

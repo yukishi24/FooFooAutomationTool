@@ -27,14 +27,12 @@ class SettingsServiceTest {
         s.setLoginUsernameId("txtUser");
         s.setLoginPasswordId("txtPass");
         s.setLoginButtonId("btnLogin");
-        s.setHomeDateInputId("txtStrYmd");
-        s.setHomeTempInputButtonId("btnTempInput");
-        s.setHomeBeforeHygieneButtonId("btnBeforeHygiene");
-        s.setHomeBeforeProductButtonId("btnBeforeProduct");
-        s.setHomeAfterHygieneButtonId("btnAfterHygiene");
-        s.setHomeAfterProductButtonId("btnAfterProduct");
+        s.setMainUrl("http://localhost:9999/main");
+        s.setBeforeHygieneUrl("http://localhost:9999/a?d={date}");
+        s.setBeforeProductUrl("http://localhost:9999/b?d={date}");
+        s.setAfterHygieneUrl("http://localhost:9999/c?d={date}");
+        s.setAfterProductUrl("http://localhost:9999/d?d={date}");
         s.setRegisterButtonId("btnRegister");
-        s.setPopupOkButtonId("btnPopupOk");
         s.setBatchRegisterButtonId("btnBatchRegister");
         return s;
     }
@@ -59,7 +57,8 @@ class SettingsServiceTest {
 
         AutomationSettings loaded = service.load();
 
-        assertEquals("", loaded.getSystemUrl());
+        assertEquals("https://facilis.jp/login/login", loaded.getSystemUrl()); // URL は初期値入り
+        assertEquals("", loaded.getLoginButtonId());
         assertFalse(loaded.isComplete());
         assertFalse(Files.exists(file), "load は書き込みをしない");
     }
@@ -91,7 +90,7 @@ class SettingsServiceTest {
 
         service.initializeIfAbsent();
         JsonNode json = JsonMapper.builder().build().readTree(Files.readString(file));
-        assertEquals(13, json.size(), "13 項目だけが保存される（isComplete は出力しない）");
+        assertEquals(11, json.size(), "11 項目だけが保存される（isComplete は出力しない）");
         assertTrue(json.has("systemUrl"));
         assertTrue(json.has("batchRegisterButtonId"));
         assertFalse(json.has("password"), "パスワードは保存しない");

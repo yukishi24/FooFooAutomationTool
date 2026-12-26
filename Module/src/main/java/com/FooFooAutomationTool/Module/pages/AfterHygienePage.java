@@ -12,7 +12,7 @@ public class AfterHygienePage extends RegisterPage {
     public static final String SCREEN_NAME = "終業前記録衛生管理";
 
     public AfterHygienePage(WebDriver driver, AutomationSettings settings, Duration timeout) {
-        super(driver, settings, timeout, SCREEN_NAME);
+        super(driver, settings, timeout, SCREEN_NAME, settings.getAfterHygieneUrl());
     }
 
     /** 登録ボタン → ポップアップ OK。 */

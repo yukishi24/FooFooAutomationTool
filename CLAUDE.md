@@ -37,7 +37,7 @@ The automation must handle one date at a time, repeating this sequence across 4 
    - 始業前記録衛生管理 (pre-work hygiene)
    - 始業前記録製品管理 (pre-work product)
    - 終業前記録衛生管理 (post-work hygiene)
-   - 終業前記録製品管理 (post-work product) — also requires a 一括登録 (batch register) button click before the standard register flow
+   - 終業前記録製品管理 (post-work product) — completes with a 一括登録 (batch register) button click → confirm alert (no separate 登録 button)
 
 The date field is a native `type="date"` input with a calendar popup. `sendKeys` is locale-dependent and popup DOM is fragile, so the design bypasses the popup by assigning the value directly via JavaScript (see Key Design Decisions).
 
@@ -70,7 +70,7 @@ cd Module
 
 - **日付入力**: カレンダーポップアップは操作せず、`JavascriptExecutor` で `<input type="date">` の `value` に `YYYY-MM-DD` を直接代入し、`change` イベントを dispatch する（`sendKeys` はロケール依存で不安定なため）。
 - **エラー方針**: ログイン失敗は即中断（全日付エラー）。特定日付の失敗は記録して次の日付へ継続。ポップアップ等の待機は `WebDriverWait` のタイムアウトで検知。
-- 4画面目（終業前製品管理）のみ「一括登録 → OK」の後に通常の「登録 → OK」を行う。
+- 4画面目（終業前製品管理）のみ「一括登録 → OK」で完了する（通常の「登録」ボタンは押さない。実機で確認済み）。
 - 顧客端末の Chrome 必須（デフォルトブラウザが Chrome である前提）。
 - **配布は Windows / Mac の両方**。コードは共通だが、jpackage は実行した OS 向けのバイナリしか作れないため、各 OS 上でビルドする（Windows: exe/msi、Mac: dmg/pkg）。GitHub Actions による CI ビルドは不要と判断済み。
 

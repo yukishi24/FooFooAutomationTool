@@ -30,7 +30,6 @@ import com.FooFooAutomationTool.Module.pages.AfterHygienePage;
 import com.FooFooAutomationTool.Module.pages.AfterProductPage;
 import com.FooFooAutomationTool.Module.pages.BeforeHygienePage;
 import com.FooFooAutomationTool.Module.pages.BeforeProductPage;
-import com.FooFooAutomationTool.Module.pages.HomePage;
 import com.FooFooAutomationTool.Module.pages.LoginPage;
 
 /**
@@ -41,7 +40,6 @@ class AutomationServiceTest {
     private WebDriverFactory factory;
     private WebDriver driver;
     private LoginPage loginPage;
-    private HomePage home;
     private BeforeHygienePage beforeHygiene;
     private BeforeProductPage beforeProduct;
     private AfterHygienePage afterHygiene;
@@ -55,7 +53,6 @@ class AutomationServiceTest {
         factory = mock(WebDriverFactory.class);
         driver = mock(WebDriver.class);
         loginPage = mock(LoginPage.class);
-        home = mock(HomePage.class);
         beforeHygiene = mock(BeforeHygienePage.class);
         beforeProduct = mock(BeforeProductPage.class);
         afterHygiene = mock(AfterHygienePage.class);
@@ -64,7 +61,6 @@ class AutomationServiceTest {
 
         service = spy(new AutomationService(factory));
         doReturn(loginPage).when(service).createLoginPage(any(), any());
-        doReturn(home).when(service).createHomePage(any(), any());
         doReturn(beforeHygiene).when(service).createBeforeHygienePage(any(), any());
         doReturn(beforeProduct).when(service).createBeforeProductPage(any(), any());
         doReturn(afterHygiene).when(service).createAfterHygienePage(any(), any());
@@ -77,10 +73,6 @@ class AutomationServiceTest {
         form.setDateTo(LocalDate.of(2026, 1, 1));
         settings = new AutomationSettings();
         settings.setSystemUrl("http://localhost/login");
-        settings.setHomeBeforeHygieneButtonId("nav1");
-        settings.setHomeBeforeProductButtonId("nav2");
-        settings.setHomeAfterHygieneButtonId("nav3");
-        settings.setHomeAfterProductButtonId("nav4");
     }
 
     @Test
@@ -90,16 +82,15 @@ class AutomationServiceTest {
         assertTrue(result.isAllSuccess());
         assertEquals(1, result.getDateResults().size());
         verify(loginPage).login("user", "pass");
-        verify(home, times(4)).inputDateAndActivate(LocalDate.of(2026, 1, 1));
-        verify(home).clickNavButton("nav1");
-        verify(home).clickNavButton("nav2");
-        verify(home).clickNavButton("nav3");
-        verify(home).clickNavButton("nav4");
+        LocalDate d = LocalDate.of(2026, 1, 1);
+        verify(beforeHygiene).open(d);
+        verify(beforeProduct).open(d);
+        verify(afterHygiene).open(d);
+        verify(afterProduct).open(d);
         verify(beforeHygiene).register();
         verify(beforeProduct).register();
         verify(afterHygiene).register();
-        verify(afterProduct).batchRegisterAndRegister();
-        verify(home, times(4)).returnToHome();
+        verify(afterProduct).batchRegister();
         verify(driver).quit();
     }
 
@@ -112,7 +103,7 @@ class AutomationServiceTest {
         assertTrue(result.isAllSuccess());
         assertEquals(3, result.getDateResults().size());
         verify(loginPage, times(1)).login("user", "pass"); // ログインは 1 回
-        verify(afterProduct, times(3)).batchRegisterAndRegister();
+        verify(afterProduct, times(3)).batchRegister();
         verify(driver, times(1)).quit();
     }
 
@@ -123,7 +114,7 @@ class AutomationServiceTest {
         LoginException e = assertThrows(LoginException.class, () -> service.execute(form, settings));
 
         assertEquals("失敗", e.getMessage());
-        verify(home, never()).inputDateAndActivate(any());
+        verify(beforeHygiene, never()).open(any());
         verify(driver).quit();
     }
 

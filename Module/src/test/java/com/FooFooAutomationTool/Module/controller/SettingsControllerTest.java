@@ -31,9 +31,8 @@ class SettingsControllerTest {
 
     private static final String[] FIELDS = {
             "systemUrl", "loginUsernameId", "loginPasswordId", "loginButtonId",
-            "homeDateInputId", "homeTempInputButtonId", "homeBeforeHygieneButtonId",
-            "homeBeforeProductButtonId", "homeAfterHygieneButtonId", "homeAfterProductButtonId",
-            "registerButtonId", "popupOkButtonId", "batchRegisterButtonId" };
+            "mainUrl", "beforeHygieneUrl", "beforeProductUrl", "afterHygieneUrl", "afterProductUrl",
+            "registerButtonId", "batchRegisterButtonId" };
 
     @Autowired
     private MockMvc mockMvc;
@@ -41,17 +40,17 @@ class SettingsControllerTest {
     @MockitoBean
     private SettingsService settingsService;
 
-    /** 13 項目すべて正しい値を入れた POST リクエストを作る。 */
+    /** 11 項目すべて正しい値を入れた POST リクエストを作る。 */
     private MockHttpServletRequestBuilder validPost() {
         return postWith(null, null);
     }
 
-    /** 13 項目を正しい値にしたうえで、指定した 1 項目だけを差し替えた POST リクエストを作る。 */
+    /** 11 項目を正しい値にしたうえで、指定した 1 項目だけを差し替えた POST リクエストを作る。 */
     private MockHttpServletRequestBuilder postWith(String field, String value) {
         MockHttpServletRequestBuilder req = post("/settings");
         for (String f : FIELDS) {
             String v = f.equals(field) ? value
-                    : "systemUrl".equals(f) ? "http://localhost:9999/login" : "id_" + f;
+                    : "systemUrl".equals(f) ? "http://localhost:9999/login" : f.endsWith("Url") ? "http://localhost:9999/" + f + "?d={date}" : "id_" + f;
             req.param(f, v);
         }
         return req;

@@ -233,3 +233,50 @@ ul.error-list {
     padding-left: 20px;
     color: var(--danger);
 }
+
+.hint {
+    background: var(--info-bg);
+    color: var(--text);
+    border: 1px solid var(--primary);
+    border-left-width: 5px;
+    border-radius: 6px;
+    padding: 0.9rem 1.1rem;
+    margin-bottom: 1.25rem;
+    font-size: 0.95rem;
+    line-height: 1.7;
+}
+
+.hint ul {
+    margin: 0.4rem 0 0;
+    padding-left: 1.3rem;
+}
+
+.hint code {
+    background: var(--card);
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 0.05rem 0.35rem;
+    border-radius: 3px;
+}
+
+.example {
+    display: block;
+    margin-top: 0.25rem;
+    color: var(--muted);
+    font-size: 0.85rem;
+}
+
+.example code {
+    color: var(--text);
+}
+
+.note {
+    margin: 0 0 0.75rem;
+    color: var(--muted);
+    font-size: 0.9rem;
+    line-height: 1.6;
+}
+
+.note code {
+    color: var(--text);
+}
